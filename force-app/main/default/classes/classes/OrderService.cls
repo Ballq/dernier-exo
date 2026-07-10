@@ -75,9 +75,10 @@ public with sharing class OrderService {
         }
 
     }
-
-    // Compte la quantite totale de produit dune commande
+    
+    // Compte la quantité totale de produits d'une commande
     private static Decimal getTotalProducts(Id orderId) {
+
         Decimal total = 0;
 
         for (OrderItem item : [
@@ -89,7 +90,45 @@ public with sharing class OrderService {
         }
 
         return total;
-
     }
 
+    // Création d'une livraison
+    @AuraEnabled
+    public static void launchDelivery(Id orderId, Id transporterId) {
+
+        Livraison__c delivery = new Livraison__c();
+
+        delivery.Commande__c = orderId;
+        delivery.Transporteur__c = transporterId;
+        delivery.Statut__c = 'En cours';
+        delivery.Date_estime__c = Date.today().addDays(2);
+
+        insert delivery;
+
+        Order ord = new Order(
+            Id = orderId,
+            Selected_Transporter__c = transporterId
+        );
+
+        update ord;
+    }
+
+    // Info affichées dans le LWC
+    @AuraEnabled(cacheable=true)
+    public static Order getOrderInformations(Id orderId) {
+
+        return [
+            SELECT Id,
+                   Delivery_Country__c,
+                   Account.Name,
+                   Account.Customer_Type__c,
+                   Cheapest_Transporter__c,
+                   Cheapest_Transporter__r.Name,
+                   Fastest_Transporter__c,
+                   Fastest_Transporter__r.Name,
+                   Selected_Transporter__c
+            FROM Order
+            WHERE Id = :orderId
+        ];
+    }
 }

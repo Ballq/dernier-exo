@@ -1,19 +1,41 @@
 <template>
-    <lightning-card title="Lancement de livraison" icon-name="standard:orders">
-        <div class="slds-p-around_medium">
 
-            <p>
-                Cliquez sur le bouton ci-dessous pour lancer la livraison de cette commande.
-            </p>
+    <lightning-card title="Lancement de la livraison" icon-name="utility:shipment">
 
-            <br/>
+        <template if:true={order}>
 
-            <lightning-button
-                variant="brand"
-                label="Lancer la livraison"
-                onclick={launchDelivery}>
-            </lightning-button>
+            <div class="slds-p-around_medium">
 
-        </div>
+                <p><strong>Compte :</strong> {accountName}</p>
+                <p><strong>Type de client :</strong> {customerType}</p>
+                <p><strong>Pays :</strong> {country}</p>
+
+                <br/>
+
+                <p><strong>Transporteur le moins cher :</strong> {cheapest}</p>
+                <p><strong>Transporteur le plus rapide :</strong> {fastest}</p>
+
+                <br/>
+
+                <lightning-combobox
+                    label="Transporteur"
+                    value={selectedTransporter}
+                    options={transporters}
+                    onchange={handleChange}>
+                </lightning-combobox>
+
+                <br/>
+
+                <lightning-button
+                    label="Lancer la livraison"
+                    variant="brand"
+                    onclick={launchDelivery}>
+                </lightning-button>
+
+            </div>
+
+        </template>
+
     </lightning-card>
+
 </template>
