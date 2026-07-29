@@ -1,41 +1,232 @@
 <template>
 
-    <lightning-card title="Lancement de la livraison" icon-name="utility:shipment">
+<!-- Vérification de la Custom Permission -->
 
-        <template if:true={order}>
+<template if:true={hasLaunchDeliveryPermission}>
 
-            <div class="slds-p-around_medium">
+    <lightning-card
+        title="Lancement de la livraison"
+        icon-name="utility:shipment">
 
-                <p><strong>Compte :</strong> {accountName}</p>
-                <p><strong>Type de client :</strong> {customerType}</p>
-                <p><strong>Pays :</strong> {country}</p>
+        <div class="slds-p-around_medium">
 
-                <br/>
 
-                <p><strong>Transporteur le moins cher :</strong> {cheapest}</p>
-                <p><strong>Transporteur le plus rapide :</strong> {fastest}</p>
+            <!-- Informations de la commande -->
 
-                <br/>
+            <p>
+                <strong>Compte :</strong>
+                {accountName}
+            </p>
 
-                <lightning-combobox
-                    label="Transporteur"
-                    value={selectedTransporter}
-                    options={transporters}
-                    onchange={handleChange}>
-                </lightning-combobox>
+            <p>
+                <strong>Type de client :</strong>
+                {customerType}
+            </p>
 
-                <br/>
+            <p>
+                <strong>Pays :</strong>
+                {country}
+            </p>
 
-                <lightning-button
-                    label="Lancer la livraison"
-                    variant="brand"
-                    onclick={launchDelivery}>
-                </lightning-button>
+            <br />
 
-            </div>
+            <!-- Ajout de produits -->
 
-        </template>
+            <lightning-card title="Ajouter un produit">
+
+                <div class="slds-p-around_medium">
+
+                    <lightning-combobox
+                        label="Produit"
+                        value={selectedProduct}
+                        options={availableProducts}
+                        onchange={handleProductChange}>
+                    </lightning-combobox>
+
+                    <br />
+
+                    <lightning-input
+                        type="number"
+                        label="Quantité"
+                        value={selectedQuantity}
+                        min="1"
+                        onchange={handleQuantityChange}>
+                    </lightning-input>
+
+                    <br />
+
+                    <lightning-button
+                        label="Ajouter le produit"
+                        variant="brand"
+                        onclick={addProduct}>
+                    </lightning-button>
+
+                </div>
+
+            </lightning-card>
+
+            <br />
+
+            <!-- Produits de la commande -->
+
+            <lightning-card title="Produits de la commande">
+
+                <div class="slds-p-around_medium">
+
+                    <lightning-datatable
+                        key-field="id"
+                        data={products}
+                        columns={columns}
+                        draft-values={draftValues}
+                        onsave={handleSave}
+                        onrowaction={handleRowAction}
+                        hide-checkbox-column>
+                    </lightning-datatable>
+
+                </div>
+
+            </lightning-card>
+
+            <br />
+
+            <!-- Informations sur les transporteurs recommandés -->
+
+            <lightning-card title="Options de livraison">
+
+                <div class="slds-p-around_medium">
+
+                    <p>
+                        <strong>
+                            Transporteur le moins cher :
+                        </strong>
+
+                        {cheapest}
+                    </p>
+
+                    <p>
+                        <strong>
+                            Transporteur le plus rapide :
+                        </strong>
+
+                        {fastest}
+                    </p>
+
+                </div>
+
+            </lightning-card>
+
+            <br />
+
+            <!-- Sélection manuelle du transporteur -->
+
+            <lightning-combobox
+                label="Choisir un transporteur"
+                value={selectedTransporter}
+                options={transporters}
+                onchange={handleChange}>
+            </lightning-combobox>
+
+            <br />
+
+            <!-- Lancement de la livraison -->
+
+            <lightning-button
+                label="Lancer la livraison"
+                variant="brand"
+                onclick={launchDelivery}>
+            </lightning-button>
+
+            <br />
+            <br />
+
+            <!-- Historique des livraisons -->
+
+            <template if:true={deliveries}>
+
+                <lightning-card
+                    title="Historique des livraisons">
+
+                    <div class="slds-p-around_medium">
+
+                        <template
+                            for:each={deliveries}
+                            for:item="delivery">
+
+                            <div
+                                key={delivery.Id}
+                                class="slds-box slds-m-bottom_small">
+
+                                <p>
+                                    <strong>
+                                        {delivery.Name}
+                                    </strong>
+                                </p>
+
+                                <p>
+                                    <strong>
+                                        Transporteur :
+                                    </strong>
+
+                                    <template if:true={delivery.Transporteur__r}>
+                                        {delivery.Transporteur__r.Name}
+                                    </template>
+
+                                    <template if:false={delivery.Transporteur__r}>
+                                        Aucun transporteur
+                                    </template>
+                                </p>
+
+                                <p>
+                                    <strong>
+                                        Statut :
+                                    </strong>
+
+                                    {delivery.Statut__c}
+                                </p>
+
+                                <p>
+                                    <strong>
+                                        Date estimée :
+                                    </strong>
+
+                                    {delivery.Date_estime__c}
+                                </p>
+
+                            </div>
+
+                        </template>
+
+                    </div>
+
+                </lightning-card>
+
+            </template>
+
+        </div>
 
     </lightning-card>
+
+</template>
+
+<!-- Message si la Custom Permission n'est pas présente -->
+
+<template if:false={hasLaunchDeliveryPermission}>
+
+    <lightning-card title="Accès refusé">
+
+        <div class="slds-p-around_medium">
+
+            <p>
+                Vous n'avez pas les permissions nécessaires
+                pour accéder à la fonctionnalité de lancement
+                de livraison.
+            </p>
+
+        </div>
+
+    </lightning-card>
+
+</template>
+```
 
 </template>
